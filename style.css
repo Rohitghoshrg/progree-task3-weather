@@ -1,0 +1,184 @@
+/* Weather Portal — Progree Task 3
+   Premium dark-sky design: deep navy, glass panels, one warm accent. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#071426; --bg2:#0b2138; --panel:rgba(255,255,255,.07); --panel2:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.13); --text:#f2f7fc; --muted:#a9bfd3; --faint:#7e97ad;
+  --accent:#ffd166; --accent2:#4cc9f0; --danger:#ff8fa3; --radius:22px;
+  --shadow:0 24px 60px rgba(0,0,0,.38);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--text); min-height:100vh; line-height:1.5;
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(76,201,240,.22), transparent 60%),
+    radial-gradient(760px 480px at -10% 30%, rgba(255,209,102,.10), transparent 55%),
+    linear-gradient(165deg,var(--bg2),var(--bg) 55%,#050e1c);
+  background-attachment:fixed;
+}
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
+.orb-a{width:9px;height:9px;background:#fff;top:12%;left:16%;box-shadow:120px 40px 0 -2px #cfe8ff,340px -30px 0 -3px #fff,560px 70px 0 -2px #ffe9b0,820px 10px 0 -3px #fff,980px 90px 0 -2px #cfe8ff}
+.orb-b{width:6px;height:6px;background:#ffe9b0;top:34%;left:72%;box-shadow:-420px 60px 0 -1px #fff,-760px 20px 0 -2px #cfe8ff,180px 120px 0 -2px #fff}
+.orb-c{width:5px;height:5px;background:#fff;top:58%;left:8%;box-shadow:260px 30px 0 -1px #cfe8ff,640px -40px 0 -2px #fff,900px 60px 0 -1px #ffe9b0}
+.shell{position:relative;max-width:1080px;margin:0 auto;padding:28px 22px 44px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:46px;height:46px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
+  display:grid;place-items:center;box-shadow:var(--shadow)}
+.brand-mark svg{width:30px;height:30px}
+.brand strong{font-size:19px;letter-spacing:.2px;display:block;line-height:1.15}
+.brand small{color:var(--muted);font-size:12.5px}
+.unit-toggle{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.unit-toggle button{border:0;background:transparent;color:var(--muted);padding:6px 16px;border-radius:999px;font-weight:600}
+.unit-toggle button.active{background:var(--accent);color:#231a02}
+
+/* ---------- hero / search ---------- */
+.hero{padding:52px 0 30px;text-align:left}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+.hero h1{font-size:clamp(36px,6vw,62px);line-height:1.05;letter-spacing:-.02em;margin:12px 0 28px;font-weight:800}
+.search{display:flex;align-items:center;gap:10px;max-width:680px;background:rgba(255,255,255,.96);
+  border-radius:18px;padding:8px;box-shadow:var(--shadow)}
+.search-icon{width:22px;height:22px;color:#5b7186;margin-left:10px;flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16.5px;color:#10233a;background:transparent;padding:10px 2px}
+.search input::placeholder{color:#8aa0b4}
+#searchBtn{border:0;background:#0d2c4d;color:#fff;font-weight:700;padding:12px 24px;border-radius:12px;transition:.15s}
+#searchBtn:hover{background:#123a66}
+#searchBtn:disabled{opacity:.55;cursor:wait}
+#geoBtn{border:1px solid #d7e3ee;background:#fff;color:#0d2c4d;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}
+#geoBtn svg{width:22px;height:22px}
+#geoBtn:hover{background:#eef6fd}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;color:var(--faint);font-size:13.5px}
+.quick button,.recent button{border:1px solid var(--line);background:var(--panel);color:var(--text);
+  padding:6px 14px;border-radius:999px;font-size:13.5px;transition:.15s}
+.quick button:hover,.recent button:hover{background:var(--panel2);border-color:rgba(255,255,255,.3)}
+.recent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;color:var(--faint);font-size:13px}
+.recent:empty{display:none}
+
+/* ---------- loading / error states ---------- */
+.state-card{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px 24px;backdrop-filter:blur(10px)}
+.state-card small{display:block;color:var(--muted)}
+.spinner{width:34px;height:34px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.18);
+  border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.state-card.error{border-color:rgba(255,143,163,.45);background:rgba(255,143,163,.08)}
+.error-icon{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:var(--danger);color:#3a0a14;font-weight:800;font-size:19px}
+.state-card.error button{margin-left:auto;border:1px solid var(--line);background:var(--panel2);
+  color:var(--text);padding:9px 18px;border-radius:10px;font-weight:600}
+
+/* ---------- current weather ---------- */
+.current-card{margin-top:6px;display:grid;grid-template-columns:1.05fr 1.3fr;gap:34px;
+  background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
+  border:1px solid var(--line);border-radius:28px;padding:36px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.place{font-size:27px;font-weight:800;letter-spacing:-.01em}
+.place-sub{color:var(--muted);font-size:14px;margin-top:3px}
+.temp-row{display:flex;align-items:center;gap:18px;margin-top:20px}
+.condition-icon svg{width:84px;height:84px;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35))}
+.temp-now{font-size:clamp(72px,11vw,104px);font-weight:800;line-height:.95;letter-spacing:-.04em}
+.condition{font-size:20px;font-weight:700;color:var(--accent);margin-top:10px}
+.feels{color:var(--muted);font-size:14.5px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;align-content:center}
+.stat{background:rgba(4,17,32,.38);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat small{color:var(--faint);text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:700}
+.stat strong{display:block;font-size:23px;margin:5px 0 2px;letter-spacing:-.01em}
+.stat span{color:var(--muted);font-size:12.5px}
+
+/* ---------- forecast panels ---------- */
+.panel{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px 26px;backdrop-filter:blur(10px)}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.panel-head h2{font-size:19px;letter-spacing:-.01em}
+.panel-head span{color:var(--faint);font-size:13px}
+.hourly{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
+.hour{text-align:center;padding:13px 4px;border-radius:14px;background:rgba(4,17,32,.32);border:1px solid transparent}
+.hour.now{border-color:rgba(255,209,102,.55);background:rgba(255,209,102,.10)}
+.hour small{color:var(--muted);font-size:12px;display:block}
+.hour svg{width:30px;height:30px;margin:8px auto 5px;display:block}
+.hour strong{font-size:16px}
+.hour .rain{display:block;color:var(--accent2);font-size:11.5px;margin-top:3px}
+.daily{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day{text-align:center;padding:18px 8px;border-radius:16px;background:rgba(4,17,32,.32);border:1px solid transparent;transition:.15s}
+.day:hover{border-color:var(--line);transform:translateY(-2px)}
+.day.today{border-color:rgba(255,209,102,.55);background:rgba(255,209,102,.08)}
+.day small{color:var(--muted);font-weight:700;display:block}
+.day svg{width:42px;height:42px;margin:11px auto 7px;display:block}
+.day .cond{font-size:12px;color:var(--muted);min-height:30px;display:block;line-height:1.3}
+.day .hl{font-size:16.5px;font-weight:800;margin-top:7px}
+.day .hl span{color:var(--faint);font-weight:600}
+.day .rain{color:var(--accent2);font-size:12px;margin-top:4px;display:block}
+.range{height:5px;border-radius:99px;background:rgba(255,255,255,.14);margin:11px 8px 2px;position:relative}
+.range i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.source{color:var(--faint);font-size:13px;margin-top:16px}
+footer{color:var(--faint);font-size:13px;margin-top:38px;border-top:1px solid var(--line);padding-top:18px}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+  .current-card{grid-template-columns:1fr;padding:28px}
+  .hourly{grid-template-columns:repeat(6,1fr)}
+  .daily{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:560px){
+  .shell{padding:20px 15px 36px}
+  .hero{padding:36px 0 24px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hourly{grid-template-columns:repeat(4,1fr)}
+  .daily{grid-template-columns:repeat(2,1fr)}
+  #searchBtn{padding:12px 16px}
+  .panel{padding:20px 16px}
+}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2s}.day:hover{transform:none}}
+
+/* ---------- premium buttons: hover / active / focus ---------- */
+button{transition:transform .16s ease,box-shadow .2s ease,background .2s ease,color .2s ease,border-color .2s ease}
+button:active{transform:translateY(1px) scale(.98)}
+#searchBtn{
+  background:linear-gradient(135deg,#14508c,#0d2c4d 55%,#0a2340);
+  box-shadow:0 10px 24px rgba(13,44,77,.35),inset 0 1px 0 rgba(255,255,255,.22);
+  letter-spacing:.02em;
+}
+#searchBtn:hover:not(:disabled){
+  background:linear-gradient(135deg,#1a63ab,#123a66 55%,#0d2c4d);
+  transform:translateY(-1px);box-shadow:0 14px 30px rgba(13,44,77,.42),inset 0 1px 0 rgba(255,255,255,.28);
+}
+#searchBtn:active:not(:disabled){transform:translateY(1px) scale(.98);box-shadow:0 6px 16px rgba(13,44,77,.35)}
+#geoBtn{box-shadow:0 6px 16px rgba(13,44,77,.12)}
+#geoBtn:hover{transform:translateY(-1px);border-color:#9fc6e8;color:#14508c;box-shadow:0 10px 22px rgba(13,44,77,.18)}
+.quick button,.recent button{
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.18);
+  font-weight:600;
+}
+.quick button:hover,.recent button:hover{
+  transform:translateY(-2px);color:#fff;border-color:rgba(255,209,102,.65);
+  background:linear-gradient(180deg,rgba(255,209,102,.20),rgba(255,209,102,.07));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 24px rgba(0,0,0,.28);
+}
+.unit-toggle{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+.unit-toggle button:hover:not(.active){color:#fff}
+.unit-toggle button.active{
+  background:linear-gradient(180deg,#ffe29a,#ffd166);
+  box-shadow:0 6px 16px rgba(255,209,102,.35),inset 0 1px 0 rgba(255,255,255,.65);
+}
+.state-card.error button{
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.25);
+}
+.state-card.error button:hover{transform:translateY(-1px);border-color:rgba(255,209,102,.6)}
+.search{transition:box-shadow .2s ease,transform .2s ease}
+.search:focus-within{box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 3px rgba(76,201,240,.45)}
+[hidden]{display:none!important}
+
+@media(max-width:560px){
+  .topbar{flex-wrap:nowrap}
+  .brand small{font-size:11px}
+  .brand strong{font-size:17px}
+  .unit-toggle button{padding:5px 12px}
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Portal — Progree Frontend Task 3</title>
+  <meta name="description" content="Asynchronous REST API weather portal built with vanilla JavaScript Fetch API and async/await." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="8" r="3.2" fill="#ffd166"/><path d="M7 19h9.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 6.6 13 3.4 3.4 0 0 0 7 19Z" fill="#eaf6ff"/></svg>
+        </span>
+        <div>
+          <strong>Weather Portal</strong>
+          <small>Progree Frontend · Task 3 · Async REST API</small>
+        </div>
+      </div>
+      <div class="unit-toggle" role="group" aria-label="Temperature unit">
+        <button id="unitC" class="active" type="button">°C</button>
+        <button id="unitF" type="button">°F</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">Live weather, fetched asynchronously</p>
+      <h1>Search any city.<br />See its sky, right now.</h1>
+
+      <form id="searchForm" class="search" autocomplete="off">
+        <label class="sr-only" for="cityInput">City name</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="cityInput" type="text" placeholder="Try Dhaka, London…" />
+        <button id="searchBtn" type="submit">Search</button>
+        <button id="geoBtn" type="button" title="Use my location" aria-label="Use my location">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </form>
+
+      <div class="quick" aria-label="Quick cities">
+        <span>Quick:</span>
+        <button type="button" data-city="Dhaka">Dhaka</button>
+        <button type="button" data-city="Chattogram">Chattogram</button>
+        <button type="button" data-city="Khulna">Khulna</button>
+        <button type="button" data-city="London">London</button>
+        <button type="button" data-city="New York">New York</button>
+        <button type="button" data-city="Tokyo">Tokyo</button>
+      </div>
+      <div id="recent" class="recent" aria-label="Recent searches"></div>
+    </section>
+
+    <!-- Loading state -->
+    <section id="loading" class="state-card" hidden aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <div><strong id="loadingText">Fetching weather…</strong><small>Calling the REST API with async/await</small></div>
+    </section>
+
+    <!-- Error state -->
+    <section id="errorBox" class="state-card error" hidden role="alert">
+      <span class="error-icon" aria-hidden="true">!</span>
+      <div><strong id="errorTitle">Something went wrong</strong><small id="errorText"></small></div>
+      <button id="retryBtn" type="button">Retry</button>
+    </section>
+
+    <!-- Result -->
+    <section id="result" hidden>
+      <article class="current-card">
+        <div class="current-main">
+          <p class="place"><span id="placeName">—</span></p>
+          <p class="place-sub" id="placeSub">—</p>
+          <div class="temp-row">
+            <span id="conditionIcon" class="condition-icon" aria-hidden="true"></span>
+            <span id="tempNow" class="temp-now">--°</span>
+          </div>
+          <p class="condition" id="conditionText">—</p>
+          <p class="feels" id="feelsText">—</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><small>Humidity</small><strong id="statHumidity">—</strong><span>relative humidity</span></div>
+          <div class="stat"><small>Wind</small><strong id="statWind">—</strong><span id="statWindDir">—</span></div>
+          <div class="stat"><small>Pressure</small><strong id="statPressure">—</strong><span>surface pressure</span></div>
+          <div class="stat"><small>Precipitation</small><strong id="statRain">—</strong><span>in the last interval</span></div>
+          <div class="stat"><small>Sunrise</small><strong id="statSunrise">—</strong><span>local time</span></div>
+          <div class="stat"><small>Sunset</small><strong id="statSunset">—</strong><span>local time</span></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head"><h2>Next hours</h2><span id="tzLabel"></span></div>
+        <div id="hourly" class="hourly"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head"><h2>7-day forecast</h2><span>High / low · rain chance</span></div>
+        <div id="daily" class="daily"></div>
+      </article>
+
+      <p class="source" id="sourceNote"></p>
+    </section>
+
+    <footer>
+      Vanilla HTML · CSS · JavaScript — Fetch API with async/await, loading &amp; error states.
+      Data: Open-Meteo (free, no API key). See the report for the OpenWeatherMap note.
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
